@@ -112,6 +112,26 @@ const Features = {
 const Preloader = /** @constructor */ function () { // eslint-disable-line no-unused-vars
 	const parts = {"index.wasm": ["index-wasm-0.js", "index-wasm-1.js", "index-wasm-2.js", "index-wasm-3.js", "index-wasm-4.js", "index-wasm-5.js"], "index.pck": ["index-pck-0.js", "index-pck-1.js", "index-pck-2.js", "index-pck-3.js", "index-pck-4.js"], "zone0.bin": ["zone0-bin-0.js"], "zone1.bin": ["zone1-bin-0.js"], "zone2.bin": ["zone2-bin-0.js"], "zone3.bin": ["zone3-bin-0.js"], "zone4.bin": ["zone4-bin-0.js"]};
 
+window.tideMotor = {
+    play(index, weakMagnitude, strongMagnitude, duration, onDenied) {
+        try {
+            const motor = navigator.getGamepads()[index]?.vibrationActuator;
+            if (!motor?.playEffect || (motor.effects && !motor.effects.includes("dual-rumble"))) return false;
+            motor.playEffect("dual-rumble", {duration, weakMagnitude, strongMagnitude}).catch(() => {
+                if (onDenied) onDenied();
+            });
+            return true;
+        } catch {
+            return false;
+        }
+    },
+    stop(index) {
+        try {
+            navigator.getGamepads()[index]?.vibrationActuator?.reset?.().catch(() => {});
+        } catch {}
+    }
+};
+
 // Classic scripts work on file: origins where fetch of adjacent files is disallowed.
 function readPart(name) {
     return new Promise((resolve, reject) => {
