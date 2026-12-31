@@ -2,7 +2,7 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=contain">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>검은 조류 : 역류</title>
 		<style>
 html, body, #canvas {
@@ -92,12 +92,452 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<style>body,#status{background:#050f15}#status-splash{display:none}#status:before{content:'검은 조류 : 역류';font:clamp(30px,6vw,70px) serif;letter-spacing:.2em;color:#f5ead2}#status:after{content:'파도가 우리 목소리로 대답하기 시작했다.';margin-top:22px;font:16px sans-serif;color:#a8c4c1}#status-progress{accent-color:#d9ae78;height:5px}@media(orientation:portrait){body:after{content:'가로로 돌리면 더 크게 플레이할 수 있습니다.';position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#b5d4cd;font:14px sans-serif;pointer-events:none}}</style>
+<style>body,#status{background:#050f15}#status-splash{display:none}#status:before{content:'검은 조류 : 역류';font:clamp(30px,6vw,70px) serif;letter-spacing:.2em;color:#f5ead2}#status:after{content:'파도가 우리 목소리로 대답하기 시작했다.';margin-top:22px;font:16px sans-serif;color:#a8c4c1}#status-progress{accent-color:#d9ae78;height:5px}</style>
 	</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
+<section id="duo-pad" aria-label="터치 조작판" hidden>
+<style>
+#duo-pad{
+  --cream:#fbf6e8;--pale:#f2e8cd;--dim:#c6d8d3;--gold:#dcb06c;--teal:#86d6bd;
+  --safe-b:0px;
+  position:absolute;box-sizing:border-box;overflow:hidden;
+  container:duopad / size;
+  background:#0b0d0e;color:var(--cream);
+  font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+#duo-pad[hidden]{display:none!important}
+#duo-pad *,#duo-pad *::before,#duo-pad *::after{box-sizing:border-box}
+
+/* Default layout: utilities, action row, sticks. */
+#duo-pad .deck{
+  --gap:4px;
+  position:absolute;inset:0;display:grid;gap:var(--gap);
+  padding:6px 8px calc(6px + var(--safe-b));
+  grid-template:
+    "utils utils" clamp(32px,18cqh,58px)
+    "acts acts" clamp(44px,22cqh,92px)
+    "move aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
+  background:
+    radial-gradient(90% 70% at 50% 0,#ffffff12,transparent 70%),
+    repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 3px),
+    linear-gradient(#24282a,#15181a 48%,#0d0f10);
+  box-shadow:inset 0 1px #ffffff2e,inset 0 2px 0 #00000080,inset 0 0 0 1px #3c5a5a59,inset 0 -14px 24px #00000059;
+}
+#duo-pad .utils{grid-area:utils;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-height:0}
+#duo-pad .acts{grid-area:acts;container:duoacts / size;min-width:0;min-height:0;display:grid;place-items:center}
+#duo-pad .cross{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#duo-pad .bay{container:duobay / size;min-width:0;min-height:0;display:grid;place-items:center}
+#duo-pad .bay-move{grid-area:move}
+#duo-pad .bay-aim{grid-area:aim}
+
+#duo-pad [data-key]{
+  --accent:var(--teal);
+  appearance:none;-webkit-appearance:none;position:relative;min-width:0;min-height:0;
+  margin:0;padding:2px 0;border:1px solid #050607;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:inherit;font-size:12px;font-weight:600;line-height:1.08;color:var(--pale);
+  background:linear-gradient(#34393b,#212527 45%,#181b1d);
+  box-shadow:
+    0 0 0 1px #00000099,0 1px 0 1px #ffffff1c,0 3px 5px #00000080,
+    inset 0 1px #ffffff42,inset 0 -2px 3px #00000080,inset 0 0 0 1px #ffffff0a;
+  touch-action:none;cursor:pointer;outline:0;
+}
+#duo-pad [data-key] > *{pointer-events:none}
+#duo-pad .label{
+  display:block;max-width:100%;text-align:center;word-break:keep-all;
+  letter-spacing:-.02em;text-shadow:0 -1px #000,0 1px #ffffff14;
+}
+#duo-pad .glyph{
+  display:block;flex:none;width:17px;height:17px;fill:none;stroke:var(--accent);
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#duo-pad .utils .glyph{stroke:var(--dim);opacity:.85}
+#duo-pad .utils [data-key]{border-radius:4px}
+#duo-pad .utils [data-key]:first-child{border-radius:11px 4px 4px 11px}
+#duo-pad .utils [data-key]:last-child{border-radius:4px 11px 11px 4px}
+#duo-pad .acts [data-key]{font-size:14px;font-weight:700;color:var(--cream)}
+#duo-pad [data-key="blade"],#duo-pad [data-key="gun"]{--accent:var(--gold)}
+
+#duo-pad [data-key].down{
+  color:#fff;border-color:var(--accent);
+  background:linear-gradient(#101617,#17363a);
+  box-shadow:0 0 0 1px #000,0 0 10px -2px var(--accent),inset 0 3px 7px #000000b3,inset 0 -1px #ffffff1f;
+}
+#duo-pad [data-key].down > *{transform:translateY(1px)}
+#duo-pad .utils [data-key].down .glyph{stroke:var(--accent);opacity:1}
+#duo-pad [data-key]:focus-visible{border-color:var(--teal)}
+#duo-pad [data-key]:disabled{opacity:.4;cursor:default}
+
+#duo-pad [data-stick]{
+  position:relative;width:min(100cqw,100cqh,250px);aspect-ratio:1;border-radius:50%;
+  touch-action:none;cursor:grab;
+  --ring:#86d6bd66;
+  background:
+    radial-gradient(circle,#050708 0 30%,transparent 48%),
+    radial-gradient(circle at 50% 100%,#2c3335,#111516 62%,#080a0b);
+  border:2px solid #050607;
+  box-shadow:0 0 0 1px #ffffff12,0 1px 0 1px #ffffff24,inset 0 5px 12px #000000d9,inset 0 -1px 1px #ffffff24;
+}
+#duo-pad [data-stick="aim"]{--ring:#dcb06c70}
+#duo-pad [data-stick] > *{pointer-events:none}
+#duo-pad [data-stick]::before{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  border:1px solid var(--ring);opacity:.75;
+}
+/* Index marks at left, right and bottom; the label takes the top. */
+#duo-pad [data-stick]::after{
+  content:"";position:absolute;inset:8%;pointer-events:none;
+  background:
+    linear-gradient(var(--ring),var(--ring)) 0 50%/6% 2px no-repeat,
+    linear-gradient(var(--ring),var(--ring)) 100% 50%/6% 2px no-repeat,
+    linear-gradient(var(--ring),var(--ring)) 50% 100%/2px 6% no-repeat;
+}
+#duo-pad [data-stick] .label{
+  position:absolute;left:0;right:0;top:calc(13% - .6em);
+  font-size:clamp(13px,8cqmin,17px);line-height:1.2;font-weight:700;color:var(--cream);
+  letter-spacing:.08em;text-indent:.08em;
+}
+/* Centred by margins so transform and translate stay free for the script. */
+#duo-pad .knob{
+  position:absolute;inset:0;margin:auto;width:48%;height:48%;border-radius:50%;z-index:1;
+  background:
+    radial-gradient(circle at 50% 62%,#3d4446,#262b2d 38%,#1b1f21 57%,transparent 58%),
+    repeating-conic-gradient(#0c0f10 0 3deg,#444c4e 3deg 6deg);
+  border:1px solid #050607;
+  box-shadow:0 7px 12px #000000b3,0 2px 3px #000000b3,inset 0 1px 1px #ffffff57,inset 0 -3px 5px #000000a6;
+  transition:transform .1s ease-out,translate .1s ease-out;
+}
+#duo-pad .knob::after{
+  content:"";position:absolute;inset:17%;border-radius:50%;
+  border:1px solid #0a0c0d;
+  box-shadow:inset 0 3px 6px #00000080,inset 0 -1px #ffffff1f,0 1px #ffffff1f;
+}
+#duo-pad [data-stick].down{--ring:var(--teal);cursor:grabbing}
+#duo-pad [data-stick="aim"].down{--ring:var(--gold)}
+#duo-pad [data-stick].down::before{opacity:1;box-shadow:inset 0 0 14px -4px var(--ring),0 0 8px -2px var(--ring)}
+#duo-pad [data-stick].down .knob{transition:none}
+#duo-pad [data-stick].down .knob::after{border-color:var(--ring)}
+
+/* Narrow or very short decks: captions use the glyph's space and may take two lines. */
+@container duopad ((max-width:359.98px) and (max-height:339.98px)) or ((max-width:519.98px) and (max-height:269.98px)){
+  #duo-pad .utils .glyph{display:none}
+}
+@container duopad (min-width:360px) and (max-width:519.98px) and (min-height:270px){
+  #duo-pad .utils [data-key]{font-size:clamp(12px,3.4cqw,13px)}
+  #duo-pad .utils .label{max-width:none;white-space:nowrap;letter-spacing:-.04em}
+}
+@container duopad (min-width:360px) and (min-height:340px){
+  #duo-pad .deck{--gap:8px;padding:9px 10px calc(9px + var(--safe-b))}
+  #duo-pad .utils{gap:4px}
+  #duo-pad .acts [data-key]{font-size:17px;gap:5px}
+  #duo-pad .acts .glyph{width:23px;height:23px}
+}
+
+/* Side panel: action diamond above the sticks. */
+@container duopad (min-width:360px) and (min-height:540px){
+  #duo-pad .deck{
+    --gap:12px;
+    grid-template-rows:clamp(50px,9cqh,64px) minmax(0,1.12fr) minmax(0,1fr);
+  }
+  #duo-pad .utils [data-key]{font-size:clamp(12px,3.4cqw,13px);gap:4px}
+  #duo-pad .utils .glyph{width:20px;height:20px}
+}
+/* Landscape: diamond between the sticks. */
+@container duopad (min-width:520px) and (min-height:240px) and (max-height:539px){
+  #duo-pad .deck{
+    --gap:8px;padding:9px 12px calc(9px + var(--safe-b));
+    grid-template:
+      "utils utils utils" clamp(44px,15cqh,54px)
+      "move acts aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  }
+  #duo-pad .utils{gap:5px}
+  #duo-pad .utils [data-key]{flex-direction:row;gap:6px;font-size:13px}
+  #duo-pad .utils .glyph{width:19px;height:19px}
+}
+@container duopad ((min-width:360px) and (min-height:540px)) or ((min-width:520px) and (min-height:240px)){
+  #duo-pad .cross{--s:min(100cqw,100cqh,290px);--d:calc(var(--s)*.385);display:block;width:var(--s);height:var(--s)}
+  #duo-pad .cross::before{
+    content:"";position:absolute;inset:15%;border-radius:50%;
+    border:2px solid #07090a;box-shadow:0 0 0 1px #ffffff14,inset 0 0 0 1px #ffffff14,inset 0 5px 14px #00000080;
+  }
+  #duo-pad .acts [data-key]{
+    position:absolute;width:var(--d);height:var(--d);border-radius:50%;
+    font-size:clamp(14px,7.4cqmin,19px);gap:3px;
+    background:radial-gradient(circle at 50% 25%,#3b4143,#23282a 52%,#161a1b);
+  }
+  #duo-pad .acts [data-key].down{background:radial-gradient(circle at 50% 70%,#17363a,#0d1415 80%)}
+  #duo-pad .acts .glyph{width:clamp(20px,11cqmin,30px);height:clamp(20px,11cqmin,30px)}
+  #duo-pad [data-key="use"]{top:0;left:calc((100% - var(--d))/2)}
+  #duo-pad [data-key="dash"]{bottom:0;left:calc((100% - var(--d))/2)}
+  #duo-pad [data-key="blade"]{left:0;top:calc((100% - var(--d))/2)}
+  #duo-pad [data-key="gun"]{right:0;top:calc((100% - var(--d))/2)}
+}
+/* Low strip: everything on one band. */
+@container duopad (min-width:520px) and (max-height:239.98px){
+  #duo-pad .deck{
+    --gap:10px;padding:8px 10px calc(8px + var(--safe-b));
+    grid-template:"move utils acts aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.12fr) minmax(0,1fr);
+  }
+  #duo-pad .utils{grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));gap:6px}
+  #duo-pad .utils [data-key],
+  #duo-pad .utils [data-key]:first-child,
+  #duo-pad .utils [data-key]:last-child{border-radius:9px;font-size:13px;gap:4px}
+  #duo-pad .cross{grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:6px}
+  #duo-pad .acts [data-key]{font-size:16px;gap:4px;border-radius:14px}
+  #duo-pad .acts .glyph{width:22px;height:22px}
+}
+
+/* Menu labels are supplied by the script, so gameplay glyphs no longer apply. */
+#duo-pad[data-menu] [data-key] .glyph{display:none}
+#duo-pad[data-menu] .acts [data-key]{border-color:#3c5a5a;letter-spacing:-.02em}
+#duo-pad[data-menu] [data-key]:disabled{visibility:hidden}
+/* A single utility row closes up around unused buttons; the low strip keeps its grid. */
+@container duopad (max-width:519.98px) or (min-height:240px){
+  #duo-pad[data-menu] .utils{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  #duo-pad[data-menu] .utils [data-key]{border-radius:8px}
+  #duo-pad[data-menu] .utils [data-key]:disabled{display:none}
+}
+#duo-pad[data-menu] [data-stick="aim"]{opacity:.5}
+
+@media (prefers-reduced-motion:reduce){#duo-pad .knob{transition:none}}
+</style>
+<div class="deck">
+  <div class="utils" role="group" aria-label="장비">
+    <button type="button" data-key="melee"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 15 9m-2-3 5 5 2-5-2-2zM4 9V5h4M4 5l4 4"/></svg><span class="label">근접 교체</span></button>
+    <button type="button" data-key="cycle"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7.5 7.5 0 0 1 13-3l2 2m0-5v5h-5M19 14a7.5 7.5 0 0 1-13 3l-2-2m0 5v-5h5"/></svg><span class="label">총기 교체</span></button>
+    <button type="button" data-key="heal"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></svg><span class="label">회복</span></button>
+    <button type="button" data-key="lamp"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8l1 10H7zM6 21h12M9 8V6h6v2M9 6a3 3 0 0 1 6 0M12 11v4"/></svg><span class="label">조명</span></button>
+    <button type="button" data-key="bag"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 5 0 0 1 12 0v11H6zM9 5V3h6v2M9 20v-6h6v6M6 11h12"/></svg><span class="label">가방</span></button>
+    <button type="button" data-key="map"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span class="label">지도</span></button>
+  </div>
+  <div class="bay bay-move">
+    <div data-stick="move" role="group" aria-label="이동"><span class="label">이동</span><i class="knob" aria-hidden="true"></i></div>
+  </div>
+  <div class="acts">
+    <div class="cross" role="group" aria-label="행동">
+      <button type="button" data-key="blade"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 19 3l1 6-8 9zM7 13l6 6M9 16l-5 5"/></svg><span class="label">근접</span></button>
+      <button type="button" data-key="gun"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg><span class="label">사격</span></button>
+      <button type="button" data-key="use"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10a3 3 0 0 1 3-3"/></svg><span class="label">조사</span></button>
+      <button type="button" data-key="dash"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5 7 7-7 7M5 5l7 7-7 7"/></svg><span class="label">회피</span></button>
+    </div>
+  </div>
+  <div class="bay bay-aim">
+    <div data-stick="aim" role="group" aria-label="조준"><span class="label">조준</span><i class="knob" aria-hidden="true"></i></div>
+  </div>
+</div>
+</section>
+
+<script>
+(() => {
+    const canvas = document.getElementById('canvas');
+    const pad = document.getElementById('duo-pad');
+    const safe = document.createElement('div');
+    const bar = document.createElement('nav');
+    const style = document.createElement('style');
+    style.textContent = `
+        html,body { overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none }
+        #duo-safe {position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+        #canvas,#duo-pad,#duo-layout {position:fixed;touch-action:none}
+        #duo-pad[hidden],#duo-layout[hidden] {display:none}
+        #duo-layout {display:flex;align-items:stretch;justify-content:center;gap:5px;
+            background:#07151a;border-block:1px solid #284047;box-sizing:border-box}
+        #duo-layout button {font:600 14px system-ui,sans-serif;background:transparent;color:#c4dad8;
+            min-width:74px;padding:0 12px;border:none;border-bottom:3px solid transparent;touch-action:manipulation}
+        #duo-layout [aria-pressed=true] {color:#ffda99;border-color:#d6ab6a;background:#1c292a}
+        #duo-layout button:active {background:#345052}
+        #status {z-index:2}
+    `;
+    document.head.append(style);
+    safe.id = 'duo-safe';
+    bar.id = 'duo-layout';
+    bar.setAttribute('aria-label','화면 배치');
+    for (const [id, label] of Object.entries({auto:'자동',book:'책자 모드',single:'한 화면'})) {
+        const b = document.createElement('button');
+        b.dataset.layout = id;
+        b.textContent = label;
+        bar.append(b);
+    }
+    document.body.append(safe,bar);
+    const stacked = matchMedia('(vertical-viewport-segments: 2)');
+    const across = matchMedia('(horizontal-viewport-segments: 2)');
+    const folded = matchMedia('(device-posture: folded)');
+    const touch = matchMedia('(any-pointer: coarse)');
+    let preference = 'auto';
+    try {
+        const saved = localStorage.getItem('tide-layout');
+        if (['book','single'].includes(saved)) preference = saved;
+    } catch {}
+    function place(node,x,y,w,h) {
+        Object.assign(node.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    }
+    function layout() {
+        const {left:x,top:y,width:w,height:h,right,bottom} = safe.getBoundingClientRect();
+        if (!w || !h) return;
+        const segments = Array.from(window.viewport?.segments || []);
+        const split = segments.length === 2;
+        const side = split ? segments[0].left !== segments[1].left : across.matches;
+        const dual = split || stacked.matches || side || folded.matches;
+        const portrait = h > w;
+        const mobile = touch.matches || portrait || dual || w < 1024;
+        const book = mobile && (preference === 'book' || (preference === 'auto' && (portrait || dual)));
+        const horizontal = book && preference==='auto' && dual && (side || (!split && !stacked.matches && !portrait));
+        const barH = mobile ? (h < 480 ? 34 : 42) : 0;
+        const mode = !book ? 'single' : horizontal ? 'side' : 'book';
+        const key = [x,y,w,h,mode,barH,devicePixelRatio,...segments.map(s=>[s.left,s.top,s.right,s.bottom])].join(':');
+        if (key === canvas.dataset.bounds) return;
+        if (canvas.dataset.bounds) reset(book);
+        canvas.dataset.bounds = key;
+        document.body.dataset.layout = mode;
+        bar.hidden = !mobile;
+        pad.hidden = !book;
+        let gw = w, gh = h-barH;
+        if (!book) {
+            place(bar,x,bottom-barH,w,barH);
+        } else if (horizontal) {
+            segments.sort((a,b)=>a.left-b.left);
+            const end = split ? segments[0].right : x+w/2;
+            const start = split ? segments[1].left : end;
+            gw = end-x;
+            gh = h;
+            place(bar,start,y,right-start,barH);
+            place(pad,start,y+barH,right-start,h-barH);
+        } else {
+            segments.sort((a,b)=>a.top-b.top);
+            const end = split && !side ? segments[0].bottom : y+h/2;
+            const start = split && !side ? segments[1].top : end;
+            const above = end-y-w*9/16 >= barH || h < 480;
+            gh = end-y-(above ? barH : 0);
+            const padTop = start+(above ? 0 : barH);
+            place(bar,x,above ? end-barH : start,w,barH);
+            place(pad,x,padTop,w,bottom-padTop);
+        }
+        const cw = Math.min(gw,gh*16/9);
+        const ch = cw*9/16;
+        place(canvas,x+(gw-cw)/2,y+(gh-ch)/2,cw,ch);
+        canvas.width = Math.round(cw*devicePixelRatio);
+        canvas.height = Math.round(ch*devicePixelRatio);
+    }
+    function choose(id) {
+        preference = id;
+        for (const b of bar.children) b.setAttribute('aria-pressed',String(b.dataset.layout===id));
+        layout();
+    }
+    bar.addEventListener('click', e=>{
+        if (!e.target.dataset.layout) return;
+        choose(e.target.dataset.layout);
+        try { localStorage.setItem('tide-layout',preference); } catch {}
+        canvas.focus({preventScroll:true});
+    });
+    bar.addEventListener('pointerdown',e=>e.preventDefault());
+    const pointers = new Map();
+    const buttons = Array.from(pad.querySelectorAll('[data-key]'));
+    const original = Object.fromEntries(buttons.map(b=>[b.dataset.key,b.querySelector('.label').textContent]));
+    let send, menu;
+    function release(id, notify=true) {
+        const entry = pointers.get(id);
+        if (!entry) return;
+        pointers.delete(id);
+        const {node,cmd} = entry;
+        node.classList.remove('down');
+        if (node.dataset.stick) node.querySelector('.knob').style.removeProperty('translate');
+        if (notify) send(cmd,0,0);
+    }
+    function clear() {
+        for (const id of pointers.keys()) release(id,false);
+    }
+    function reset(visible = !pad.hidden) {
+        clear();
+        if (send) send('reset',visible ? 1 : 0,0);
+    }
+    function stick(entry,e) {
+        const {node,cmd} = entry;
+        const r = node.getBoundingClientRect();
+        const x = e.clientX-r.left-r.width/2, y = e.clientY-r.top-r.height/2;
+        const travel = Math.min(r.width,r.height)*0.25;
+        const divisor = Math.max(travel,Math.hypot(x,y));
+        node.querySelector('.knob').style.translate = `${x/divisor*travel}px ${y/divisor*travel}px`;
+        if (!menu) {
+            send(cmd,x/divisor,y/divisor);
+            return;
+        }
+        const dir = Math.hypot(x,y) < travel*0.5 ? '' :
+            Math.abs(x)>Math.abs(y) ? (x>0?'right':'left') : (y>0?'down':'up');
+        if (dir && dir!==entry.dir) send(dir,1,0);
+        entry.dir = dir;
+    }
+    pad.addEventListener('pointerdown',e=>{
+        e.preventDefault();
+        const node = e.target.closest('[data-key],[data-stick]');
+        if (!node || node.disabled || !send || e.button!==0 || node.classList.contains('down')) return;
+        canvas.focus({preventScroll:true});
+        const cmd = node.dataset.stick || node.dataset.command;
+        const entry = {node,cmd};
+        pointers.set(e.pointerId,entry);
+        node.classList.add('down');
+        if (node.hasPointerCapture(e.pointerId) || e.isTrusted) node.setPointerCapture(e.pointerId);
+        if (node.dataset.stick) stick(entry,e);
+        else send(cmd,1,0);
+    });
+    pad.addEventListener('pointermove',e=>{
+        const active = pointers.get(e.pointerId);
+        if (active?.node.dataset.stick) stick(active,e);
+    });
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+        pad.addEventListener(type,e=>release(e.pointerId));
+    }
+    pad.addEventListener('contextmenu',e=>e.preventDefault());
+    window.addEventListener('blur',()=>reset());
+    window.addEventListener('pagehide',()=>reset());
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) reset(); });
+    function show(mode) {
+        clear();
+        menu = mode!=='play';
+        pad.dataset.screen = mode;
+        pad.toggleAttribute('data-menu',menu);
+        const actions = {blade:['left','이전'],gun:['right','다음'],use:['use','결정'],dash:['dash','뒤로'],
+            lamp:['up','위'],heal:['down','아래'],melee:['left','왼쪽'],cycle:['right','오른쪽']};
+        if (mode==='title') Object.assign(actions,{bag:['help','조작법'],map:['settings','설정']});
+        if (mode==='map') Object.assign(actions,{bag:['bag','장비'],map:['settings','설정']});
+        if (mode==='bag') actions.map=['map','지도'];
+        if (mode==='digits') actions.bag=['erase','지우기'];
+        for (const b of buttons) {
+            const key = b.dataset.key;
+            const action = menu ? actions[key] : [key,original[key]];
+            b.disabled = !action;
+            b.dataset.command = action?.[0] || '';
+            const label = action?.[1] || '—';
+            b.querySelector('.label').textContent = label;
+            b.setAttribute('aria-label',label);
+        }
+    }
+    window.tideDuo = {
+        bindInput(fn) {send=fn;return !pad.hidden;},
+        show,
+        full() {return !!(document.fullscreenElement || document.webkitFullscreenElement);},
+        toggleFull() {
+            const root = document.documentElement;
+            if (this.full()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        }
+    };
+    const resize = ()=>requestAnimationFrame(layout);
+    document.addEventListener('fullscreenchange',resize);
+    document.addEventListener('webkitfullscreenchange',resize);
+    for (const query of [stacked,across,folded,touch]) query.addEventListener('change',resize);
+    navigator.devicePosture?.addEventListener('change',resize);
+    window.addEventListener('resize',resize);
+    window.addEventListener('pageshow',resize);
+    window.visualViewport?.addEventListener('resize',resize);
+    new ResizeObserver(layout).observe(safe);
+    choose(preference);
+})();
+
+</script>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -109,9 +549,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<script src="index.js?v=057048fad9a4f8b3"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30657888,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30659904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 
