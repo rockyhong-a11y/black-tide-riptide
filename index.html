@@ -113,14 +113,13 @@ body {
 #duo-pad[hidden]{display:none!important}
 #duo-pad *,#duo-pad *::before,#duo-pad *::after{box-sizing:border-box}
 
-/* Default layout: utilities, action row, sticks. */
+/* Default layout: utilities over the move stick, actions over the aim stick. */
 #duo-pad .deck{
   --gap:4px;
   position:absolute;inset:0;display:grid;gap:var(--gap);
   padding:6px 8px calc(6px + var(--safe-b));
   grid-template:
-    "utils utils" clamp(32px,18cqh,58px)
-    "acts acts" clamp(44px,22cqh,92px)
+    "utils acts" 41.5cqh
     "move aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
   background:
     radial-gradient(90% 70% at 50% 0,#ffffff12,transparent 70%),
@@ -128,9 +127,9 @@ body {
     linear-gradient(#24282a,#15181a 48%,#0d0f10);
   box-shadow:inset 0 1px #ffffff2e,inset 0 2px 0 #00000080,inset 0 0 0 1px #3c5a5a59,inset 0 -14px 24px #00000059;
 }
-#duo-pad .utils{grid-area:utils;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-height:0}
+#duo-pad .utils{grid-area:utils;display:grid;grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));gap:4px;min-width:0;min-height:0}
 #duo-pad .acts{grid-area:acts;container:duoacts / size;min-width:0;min-height:0;display:grid;place-items:center}
-#duo-pad .cross{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#duo-pad .cross{position:relative;width:100%;height:100%;display:grid;grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:5px}
 #duo-pad .bay{container:duobay / size;min-width:0;min-height:0;display:grid;place-items:center}
 #duo-pad .bay-move{grid-area:move}
 #duo-pad .bay-aim{grid-area:aim}
@@ -157,11 +156,17 @@ body {
   stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
 }
 #duo-pad .utils .glyph{stroke:var(--dim);opacity:.85}
-#duo-pad .utils [data-key]{border-radius:4px}
-#duo-pad .utils [data-key]:first-child{border-radius:11px 4px 4px 11px}
-#duo-pad .utils [data-key]:last-child{border-radius:4px 11px 11px 4px}
-#duo-pad .acts [data-key]{font-size:14px;font-weight:700;color:var(--cream)}
+#duo-pad .acts [data-key]{font-size:15px;font-weight:700;color:var(--cream)}
 #duo-pad [data-key="blade"],#duo-pad [data-key="gun"]{--accent:var(--gold)}
+
+/* The equipped weapon, which the aim stick fires. */
+#duo-pad[data-equipped="gun"]:not([data-menu]) [data-key="gun"],
+#duo-pad[data-equipped="blade"]:not([data-menu]) [data-key="blade"]{color:#ffe2ae;border-color:var(--gold)}
+#duo-pad[data-equipped="gun"]:not([data-menu]) [data-key="gun"]::after,
+#duo-pad[data-equipped="blade"]:not([data-menu]) [data-key="blade"]::after{
+  content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+  border:1px solid #dcb06cb3;background:#dcb06c1f;box-shadow:inset 0 0 12px #dcb06c40;
+}
 
 #duo-pad [data-key].down{
   color:#fff;border-color:var(--accent);
@@ -228,80 +233,124 @@ body {
   #duo-pad .utils .glyph{display:none}
 }
 @container duopad (min-width:360px) and (max-width:519.98px) and (min-height:270px){
-  #duo-pad .utils [data-key]{font-size:clamp(12px,3.4cqw,13px)}
-  #duo-pad .utils .label{max-width:none;white-space:nowrap;letter-spacing:-.04em}
+  #duo-pad:not([data-wings]) .utils [data-key]{font-size:clamp(12px,3.4cqw,13px)}
+  #duo-pad:not([data-wings]) .utils .label{max-width:none;white-space:nowrap;letter-spacing:-.04em}
 }
 @container duopad (min-width:360px) and (min-height:340px){
-  #duo-pad .deck{--gap:8px;padding:9px 10px calc(9px + var(--safe-b))}
-  #duo-pad .utils{gap:4px}
+  #duo-pad .deck{--gap:8px;padding:9px 10px calc(9px + var(--safe-b));grid-template-rows:min(39cqh,170px) minmax(0,1fr)}
   #duo-pad .acts [data-key]{font-size:17px;gap:5px}
   #duo-pad .acts .glyph{width:23px;height:23px}
 }
 
-/* Side panel: action diamond above the sticks. */
+/* Side panel: utilities as 2x3, actions as a diamond. */
 @container duopad (min-width:360px) and (min-height:540px){
-  #duo-pad .deck{
-    --gap:12px;
-    grid-template-rows:clamp(50px,9cqh,64px) minmax(0,1.12fr) minmax(0,1fr);
+  #duo-pad .deck{--gap:12px;grid-template-rows:minmax(0,1fr) 40cqh}
+  #duo-pad .utils{
+    align-self:center;height:min(100%,47cqw,290px);gap:6px;
+    grid-template:repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
   }
-  #duo-pad .utils [data-key]{font-size:clamp(12px,3.4cqw,13px);gap:4px}
+  #duo-pad .utils [data-key]{gap:4px}
   #duo-pad .utils .glyph{width:20px;height:20px}
 }
-/* Landscape: diamond between the sticks. */
-@container duopad (min-width:520px) and (min-height:240px) and (max-height:539px){
+/* Landscape: utilities between the move stick and the action/aim column. */
+@container duopad (min-width:520px) and (max-height:539.98px){
   #duo-pad .deck{
-    --gap:8px;padding:9px 12px calc(9px + var(--safe-b));
+    gap:8px;padding:9px 12px calc(9px + var(--safe-b));
     grid-template:
-      "utils utils utils" clamp(44px,15cqh,54px)
-      "move acts aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+      "move utils acts" minmax(0,.75fr)
+      "move utils aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
   }
-  #duo-pad .utils{gap:5px}
-  #duo-pad .utils [data-key]{flex-direction:row;gap:6px;font-size:13px}
+  /* Keeps the move stick low, under the resting thumb. */
+  #duo-pad .bay-move{margin-top:calc(clamp(44px,15cqh,54px) + 8px)}
+  #duo-pad .utils{
+    align-self:center;height:min(100%,216px);gap:6px;
+    grid-template:repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+  }
+  #duo-pad .utils [data-key]{font-size:13px;gap:4px}
   #duo-pad .utils .glyph{width:19px;height:19px}
 }
-@container duopad ((min-width:360px) and (min-height:540px)) or ((min-width:520px) and (min-height:240px)){
-  #duo-pad .cross{--s:min(100cqw,100cqh,290px);--d:calc(var(--s)*.385);display:block;width:var(--s);height:var(--s)}
-  #duo-pad .cross::before{
+@container duopad (min-width:520px) and (min-height:390px) and (max-height:539.98px){
+  #duo-pad .deck{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+}
+@container duopad ((min-width:360px) and (min-height:540px)) or ((min-width:520px) and (min-height:390px)){
+  #duo-pad:not([data-wings]) .cross{--s:min(100cqw,100cqh,290px);--d:calc(var(--s)*.385);display:block;width:var(--s);height:var(--s)}
+  #duo-pad:not([data-wings]) .cross::before{
     content:"";position:absolute;inset:15%;border-radius:50%;
     border:2px solid #07090a;box-shadow:0 0 0 1px #ffffff14,inset 0 0 0 1px #ffffff14,inset 0 5px 14px #00000080;
   }
-  #duo-pad .acts [data-key]{
+  #duo-pad:not([data-wings]) .acts [data-key]{
     position:absolute;width:var(--d);height:var(--d);border-radius:50%;
     font-size:clamp(14px,7.4cqmin,19px);gap:3px;
     background:radial-gradient(circle at 50% 25%,#3b4143,#23282a 52%,#161a1b);
   }
-  #duo-pad .acts [data-key].down{background:radial-gradient(circle at 50% 70%,#17363a,#0d1415 80%)}
-  #duo-pad .acts .glyph{width:clamp(20px,11cqmin,30px);height:clamp(20px,11cqmin,30px)}
-  #duo-pad [data-key="use"]{top:0;left:calc((100% - var(--d))/2)}
-  #duo-pad [data-key="dash"]{bottom:0;left:calc((100% - var(--d))/2)}
-  #duo-pad [data-key="blade"]{left:0;top:calc((100% - var(--d))/2)}
-  #duo-pad [data-key="gun"]{right:0;top:calc((100% - var(--d))/2)}
+  #duo-pad:not([data-wings]) .acts [data-key].down{background:radial-gradient(circle at 50% 70%,#17363a,#0d1415 80%)}
+  #duo-pad:not([data-wings]) .acts .glyph{width:clamp(20px,11cqmin,30px);height:clamp(20px,11cqmin,30px)}
+  #duo-pad:not([data-wings]) [data-key="use"]{top:0;left:calc((100% - var(--d))/2)}
+  #duo-pad:not([data-wings]) [data-key="dash"]{bottom:0;left:calc((100% - var(--d))/2)}
+  #duo-pad:not([data-wings]) [data-key="blade"]{left:0;top:calc((100% - var(--d))/2)}
+  #duo-pad:not([data-wings]) [data-key="gun"]{right:0;top:calc((100% - var(--d))/2)}
 }
-/* Low strip: everything on one band. */
+/* Short landscape: actions in one row so the aim stick keeps its size. */
+@container duopad (min-width:520px) and (max-height:289.98px){
+  #duo-pad .deck{grid-template-rows:clamp(44px,26cqh,60px) minmax(0,1fr)}
+  #duo-pad .utils{grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr))}
+  #duo-pad .cross{grid-template:minmax(0,1fr) / repeat(4,minmax(0,1fr));gap:6px}
+  #duo-pad .acts [data-key]{font-size:15px;gap:2px}
+  #duo-pad .acts .glyph{width:19px;height:19px}
+}
 @container duopad (min-width:520px) and (max-height:239.98px){
   #duo-pad .deck{
-    --gap:10px;padding:8px 10px calc(8px + var(--safe-b));
-    grid-template:"move utils acts aim" minmax(0,1fr) / minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.12fr) minmax(0,1fr);
+    gap:8px 10px;padding:8px 10px calc(8px + var(--safe-b));
+    grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.95fr);
   }
-  #duo-pad .utils{grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));gap:6px}
-  #duo-pad .utils [data-key],
-  #duo-pad .utils [data-key]:first-child,
-  #duo-pad .utils [data-key]:last-child{border-radius:9px;font-size:13px;gap:4px}
-  #duo-pad .cross{grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:6px}
-  #duo-pad .acts [data-key]{font-size:16px;gap:4px;border-radius:14px}
-  #duo-pad .acts .glyph{width:22px;height:22px}
+  #duo-pad .bay-move{margin-top:0}
+}
+
+/* Wings: two side panels over the canvas, which stays touchable between them. */
+#duo-pad[data-wings]{background:none;pointer-events:none}
+#duo-pad[data-wings] .deck{
+  --p:6px;--col:calc(var(--wing,108px) - 2*var(--p));
+  z-index:0;background:none;box-shadow:none;
+  gap:8px 0;padding:var(--p) var(--p) calc(var(--p) + var(--safe-b));
+  grid-template:
+    "utils . acts" minmax(0,1fr)
+    "move . aim" var(--col) / var(--col) minmax(0,1fr) var(--col);
+}
+#duo-pad[data-wings] .deck::before,
+#duo-pad[data-wings] .deck::after{
+  content:"";position:absolute;z-index:-1;top:0;bottom:0;width:var(--wing,108px);pointer-events:auto;
+  background:
+    repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 3px),
+    linear-gradient(#24282a,#15181a 48%,#0d0f10);
+  box-shadow:inset 0 1px #ffffff2e,inset 0 0 0 1px #3c5a5a59;
+}
+#duo-pad[data-wings] .deck::before{left:0}
+#duo-pad[data-wings] .deck::after{right:0}
+#duo-pad[data-wings] :is([data-key],[data-stick]){pointer-events:auto}
+#duo-pad[data-wings] .bay-move{margin-top:0}
+#duo-pad[data-wings] .utils{
+  align-self:end;height:min(100%,152px);gap:4px;
+  grid-template:repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+}
+#duo-pad[data-wings] .utils [data-key]{font-size:12px;gap:2px}
+#duo-pad[data-wings] .acts{align-self:start;height:min(100%,112px)}
+#duo-pad[data-wings] .cross{grid-template:repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));gap:4px}
+#duo-pad[data-wings] .acts [data-key]{font-size:16px;gap:3px}
+@container duopad (max-width:799.98px) or (max-height:439.98px){
+  #duo-pad[data-wings] .glyph{display:none}
+}
+@container duopad (min-width:800px) and (min-height:440px){
+  #duo-pad[data-wings] .deck{--p:8px}
+  #duo-pad[data-wings] .utils{height:min(100%,174px)}
+  #duo-pad[data-wings] .utils [data-key]{font-size:13px}
+  #duo-pad[data-wings] .utils .label{letter-spacing:-.04em}
+  #duo-pad[data-wings] .acts{height:min(100%,136px)}
 }
 
 /* Menu labels are supplied by the script, so gameplay glyphs no longer apply. */
 #duo-pad[data-menu] [data-key] .glyph{display:none}
 #duo-pad[data-menu] .acts [data-key]{border-color:#3c5a5a;letter-spacing:-.02em}
 #duo-pad[data-menu] [data-key]:disabled{visibility:hidden}
-/* A single utility row closes up around unused buttons; the low strip keeps its grid. */
-@container duopad (max-width:519.98px) or (min-height:240px){
-  #duo-pad[data-menu] .utils{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  #duo-pad[data-menu] .utils [data-key]{border-radius:8px}
-  #duo-pad[data-menu] .utils [data-key]:disabled{display:none}
-}
 #duo-pad[data-menu] [data-stick="aim"]{opacity:.5}
 
 @media (prefers-reduced-motion:reduce){#duo-pad .knob{transition:none}}
@@ -388,16 +437,28 @@ body {
         const horizontal = book && preference==='auto' && dual && (side || (!split && !stacked.matches && !portrait));
         const barH = mobile ? (h < 480 ? 34 : 42) : 0;
         const mode = !book ? 'single' : horizontal ? 'side' : 'book';
-        const key = [x,y,w,h,mode,barH,devicePixelRatio,...segments.map(s=>[s.left,s.top,s.right,s.bottom])].join(':');
+        const wings = mobile && !book && !portrait;
+        const key = [x,y,w,h,mode,barH,preference,devicePixelRatio,...segments.map(s=>[s.left,s.top,s.right,s.bottom])].join(':');
         if (key === canvas.dataset.bounds) return;
-        if (canvas.dataset.bounds) reset(book);
+        if (canvas.dataset.bounds) reset(mobile);
         canvas.dataset.bounds = key;
         document.body.dataset.layout = mode;
         bar.hidden = !mobile;
-        pad.hidden = !book;
-        let gw = w, gh = h-barH;
+        pad.hidden = !mobile;
+        pad.toggleAttribute('data-wings',wings);
+        let gx = x, gw = w, gh = h-barH;
         if (!book) {
             place(bar,x,bottom-barH,w,barH);
+            if (wings) {
+                const wing = Math.max(108,Math.min(138,w*0.15));
+                pad.style.setProperty('--wing',wing+'px');
+                place(pad,x,y,w,gh);
+                gx += wing;
+                gw -= 2*wing;
+            } else if (mobile) {
+                gh = Math.min(w*9/16,(h-barH)/2);
+                place(pad,x,y+gh,w,h-barH-gh);
+            }
         } else if (horizontal) {
             segments.sort((a,b)=>a.left-b.left);
             const end = split ? segments[0].right : x+w/2;
@@ -418,7 +479,7 @@ body {
         }
         const cw = Math.min(gw,gh*16/9);
         const ch = cw*9/16;
-        place(canvas,x+(gw-cw)/2,y+(gh-ch)/2,cw,ch);
+        place(canvas,gx+(gw-cw)/2,y+(gh-ch)/2,cw,ch);
         canvas.width = Math.round(cw*devicePixelRatio);
         canvas.height = Math.round(ch*devicePixelRatio);
     }
@@ -438,17 +499,20 @@ body {
     const buttons = Array.from(pad.querySelectorAll('[data-key]'));
     const original = Object.fromEntries(buttons.map(b=>[b.dataset.key,b.querySelector('.label').textContent]));
     let send, menu;
-    function release(id, notify=true) {
+    function release(id, reason) {
         const entry = pointers.get(id);
         if (!entry) return;
         pointers.delete(id);
         const {node,cmd} = entry;
         node.classList.remove('down');
         if (node.dataset.stick) node.querySelector('.knob').style.removeProperty('translate');
-        if (notify) send(cmd,0,0);
+        if (!reason) return;
+        if (cmd==='aim') {
+            if (!menu) send(reason==='pointerup' ? 'aim_release' : 'aim_cancel',0,0);
+        } else send(cmd,0,0);
     }
     function clear() {
-        for (const id of pointers.keys()) release(id,false);
+        for (const id of pointers.keys()) release(id);
     }
     function reset(visible = !pad.hidden) {
         clear();
@@ -456,13 +520,16 @@ body {
     }
     function stick(entry,e) {
         const {node,cmd} = entry;
+        entry.lastX = e.clientX;
+        entry.lastY = e.clientY;
         const r = node.getBoundingClientRect();
         const x = e.clientX-r.left-r.width/2, y = e.clientY-r.top-r.height/2;
         const travel = Math.min(r.width,r.height)*0.25;
         const divisor = Math.max(travel,Math.hypot(x,y));
         node.querySelector('.knob').style.translate = `${x/divisor*travel}px ${y/divisor*travel}px`;
         if (!menu) {
-            send(cmd,x/divisor,y/divisor);
+            if (cmd==='aim' && e.type==='pointerdown') send('aim_start',0,0);
+            else send(cmd,x/divisor,y/divisor);
             return;
         }
         const dir = Math.hypot(x,y) < travel*0.5 ? '' :
@@ -488,17 +555,30 @@ body {
         if (active?.node.dataset.stick) stick(active,e);
     });
     for (const type of ['pointerup','pointercancel','lostpointercapture']) {
-        pad.addEventListener(type,e=>release(e.pointerId));
+        pad.addEventListener(type,e=>{
+            const entry = pointers.get(e.pointerId);
+            if (type==='pointerup' && entry?.cmd==='aim' && !menu &&
+                    (e.clientX!==entry.lastX || e.clientY!==entry.lastY)) stick(entry,e);
+            release(e.pointerId,type);
+        });
     }
     pad.addEventListener('contextmenu',e=>e.preventDefault());
     window.addEventListener('blur',()=>reset());
     window.addEventListener('pagehide',()=>reset());
     document.addEventListener('visibilitychange',()=>{ if (document.hidden) reset(); });
+    function equip(gun) {
+        pad.dataset.equipped = gun ? 'gun' : 'blade';
+        const stick = pad.querySelector('[data-stick=aim]');
+        const label = menu ? '조준' : (gun ? '사격' : '근접');
+        stick.querySelector('.label').textContent = label;
+        stick.setAttribute('aria-label',menu ? '메뉴 이동' : `조준 후 놓으면 ${label} 1회`);
+    }
     function show(mode) {
         clear();
         menu = mode!=='play';
         pad.dataset.screen = mode;
         pad.toggleAttribute('data-menu',menu);
+        equip(pad.dataset.equipped!=='blade');
         const actions = {blade:['left','이전'],gun:['right','다음'],use:['use','결정'],dash:['dash','뒤로'],
             lamp:['up','위'],heal:['down','아래'],melee:['left','왼쪽'],cycle:['right','오른쪽']};
         if (mode==='title') Object.assign(actions,{bag:['help','조작법'],map:['settings','설정']});
@@ -518,6 +598,7 @@ body {
     window.tideDuo = {
         bindInput(fn) {send=fn;return !pad.hidden;},
         show,
+        equip,
         full() {return !!(document.fullscreenElement || document.webkitFullscreenElement);},
         toggleFull() {
             const root = document.documentElement;
@@ -525,7 +606,12 @@ body {
             else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
         }
     };
-    const resize = ()=>requestAnimationFrame(layout);
+    const resize = ()=>{
+        for (const [id,entry] of pointers) {
+            if (entry.cmd==='aim') release(id,'resize');
+        }
+        requestAnimationFrame(layout);
+    };
     document.addEventListener('fullscreenchange',resize);
     document.addEventListener('webkitfullscreenchange',resize);
     for (const query of [stacked,across,folded,touch]) query.addEventListener('change',resize);
@@ -549,9 +635,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js?v=057048fad9a4f8b3"></script>
+		<script src="index.js?v=b4490be63ed6e3e3"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30659904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30660880,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 
