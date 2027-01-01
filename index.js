@@ -110,7 +110,7 @@ const Features = {
 };
 
 const Preloader = /** @constructor */ function () { // eslint-disable-line no-unused-vars
-	const parts = {"index.wasm": ["index-wasm-0.js?v=2a3438b19b35f290", "index-wasm-1.js?v=dad8c023040f309e", "index-wasm-2.js?v=0b24fa059ddbe319", "index-wasm-3.js?v=525abe1d2d77d185", "index-wasm-4.js?v=3b30b8545a947375", "index-wasm-5.js?v=67ebc8708d6fdada"], "index.pck": ["index-pck-0.js?v=9912a80d4d67b34e", "index-pck-1.js?v=04bb8cfec1b08420", "index-pck-2.js?v=da650512a3d1cc7b", "index-pck-3.js?v=1c68e8c407158348", "index-pck-4.js?v=9ad29990e9f27438"], "zone0.bin": ["zone0-bin-0.js?v=219ab528fe29bedc"], "zone1.bin": ["zone1-bin-0.js?v=6c441fa8a3b65c92"], "zone2.bin": ["zone2-bin-0.js?v=dc67c74b72a35719"], "zone3.bin": ["zone3-bin-0.js?v=4cf249684675e4fb"], "zone4.bin": ["zone4-bin-0.js?v=47adba8c0160ce01"]};
+	const parts = {"index.wasm": ["index-wasm-0.js?v=2a3438b19b35f290", "index-wasm-1.js?v=dad8c023040f309e", "index-wasm-2.js?v=0b24fa059ddbe319", "index-wasm-3.js?v=525abe1d2d77d185", "index-wasm-4.js?v=3b30b8545a947375", "index-wasm-5.js?v=67ebc8708d6fdada"], "index.pck": ["index-pck-0.js?v=76cf5657800e9dd2", "index-pck-1.js?v=04bb8cfec1b08420", "index-pck-2.js?v=da650512a3d1cc7b", "index-pck-3.js?v=1c68e8c407158348", "index-pck-4.js?v=2ce6999db84b313a"], "zone0.bin": ["zone0-bin-0.js?v=219ab528fe29bedc"], "zone1.bin": ["zone1-bin-0.js?v=6c441fa8a3b65c92"], "zone2.bin": ["zone2-bin-0.js?v=dc67c74b72a35719"], "zone3.bin": ["zone3-bin-0.js?v=4cf249684675e4fb"], "zone4.bin": ["zone4-bin-0.js?v=47adba8c0160ce01"]};
 
 window.tideMotor = {
     play(index, weakMagnitude, strongMagnitude, duration, onDenied) {
